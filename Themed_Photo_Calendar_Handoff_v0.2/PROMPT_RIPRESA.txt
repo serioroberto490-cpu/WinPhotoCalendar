@@ -1,0 +1,7 @@
+Themed Photo Calendar – Progettazione e sviluppo software
+
+Acquisisci integralmente il pacchetto Themed Photo Calendar Handoff v0.2 allegato. Leggi HANDOFF.md, REGISTRO_DECISIONI.md, ROADMAP.md, CRITERI_ACCETTAZIONE.md e tutte le grafiche. Il pacchetto contiene anche l'archivio originale MWP Photo Calendar v0.1, conservato per continuità storica: in caso di differenze prevale la specifica aggiornata v0.2.
+
+Il progetto è indipendente da MWP Project Manager. Il nome definitivo è Themed Photo Calendar. Giorno e mese sono sempre visibili nella bolla; la modalità è A (solo desktop, mai sempre in primo piano); includi appuntamenti e promemoria locali senza cloud; supporta Windows 10 e 11 con una base di codice comune come obiettivo.
+
+Non iniziare ancora a programmare. Riprendi da progettazione funzionale e grafica, mantenendo le caratteristiche confermate e discutendo soltanto le decisioni aperte. Definisci l'indicatore degli appuntamenti, l'interfaccia di gestione giornaliera e il comportamento dei promemoria; consolida la strategia di integrazione desktop per entrambi i sistemi. I mock non sono software implementato. Avvia il codice solo dopo esplicita autorizzazione.

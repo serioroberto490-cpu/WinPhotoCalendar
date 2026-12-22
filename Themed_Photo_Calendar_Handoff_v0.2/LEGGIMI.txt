@@ -1,0 +1,10 @@
+THEMED PHOTO CALENDAR – PACCHETTO DI HANDOFF v0.2
+22 dicembre 2026
+
+1. Aprire HANDOFF.md per la specifica aggiornata.
+2. Consultare REGISTRO_DECISIONI.md, ROADMAP.md e CRITERI_ACCETTAZIONE.md.
+3. Aprire Grafiche/INDICE.md e visualizzare i mock SVG con un browser.
+4. Per riprendere in un'altra conversazione, allegare questo ZIP e incollare PROMPT_RIPRESA.txt.
+5. Archivio/ contiene il pacchetto v0.1 originale, integro, per riferimento storico.
+
+Il pacchetto è progettuale, non un installer né un programma funzionante. La revisione v0.2 prevale sulle precedenti decisioni incompatibili.

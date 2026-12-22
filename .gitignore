@@ -1,0 +1,17 @@
+/dist/
+/build/
+/.venv/
+/.venv*/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+/userdata/
+/Themed_Photo_Calendar_Handoff_v0.2/Archivio/*.zip
+*.sqlite*
+*.db
