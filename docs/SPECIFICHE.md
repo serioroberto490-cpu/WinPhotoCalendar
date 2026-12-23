@@ -18,6 +18,8 @@ Le tre varianti della [tavola 09](../Themed_Photo_Calendar_Handoff_v0.2/Grafiche
 
 Titolo, descrizione, data, ora, durata, intera giornata e colore personalizzabile. Ricorrenze giornaliere, settimanali, mensili e annuali, compleanni e anniversari. Preavviso configurabile, rinvio e riepilogo degli appuntamenti persi all'accensione. Tutto locale. Il recupero avviene quando l'app torna in esecuzione; con avvio automatico disattivato occorre aprirla. Nessun avviso garantito a PC spento.
 
+Dalla v0.4.0: un clic sul giorno apre l'agenda con sezioni separate per appuntamenti e note. Gli appuntamenti di intera giornata precedono quelli con orario. La durata può arrivare a 24 ore; gli appuntamenti che terminano dopo mezzanotte sono elencati e contati nella data di inizio. Le note hanno titolo e testo; la data è facoltativa e modificabile. **Note** mostra tutte le note con filtro **Senza data**. La griglia distingue i due tipi di voce; la bolla conta solo gli appuntamenti di oggi. Ricorrenze e promemoria sono previsti per la seconda tappa.
+
 ## 4. Fotografie e dati
 
 Dalla v0.3.0 la scelta personalizzata è unica per tutti gli anni, con dodici ritagli locali. Alternativa casuale dalla cartella generale, con sottocartelle opzionali, rimescolamento e frequenza mensile, settimanale, giornaliera o a ogni apertura. Backup e ripristino restano previsti. Un clic sul mese o sull'anno apre una griglia di dodici elementi.
@@ -28,7 +30,7 @@ Windows 10 e 11. Trascinamento libero con lucchetto persistente. Clic per aprire
 
 ## Flusso proposto per la revisione grafica
 
-Questi dettagli restano da confermare:
+I punti 1–3 descrivono il flusso introdotto in v0.4.0 e le verifiche o estensioni previste. I punti 4–5 restano da definire per promemoria e backup:
 
 1. **Bolla:** contare le occorrenze di oggi, anche se si sta sfogliando un altro mese. A zero nascondere il segnale. Provare il conteggio a due cifre al diametro minimo.
 2. **Calendario:** distinguere oggi dal giorno selezionato. Un clic su una data apre l'elenco della [tavola 08](../Themed_Photo_Calendar_Handoff_v0.2/Grafiche/08_calendario_appuntamenti.svg). Mostrare prima gli eventi di intera giornata, poi quelli in ordine di orario. Se manca spazio, rendere scorrevole l'elenco mantenendo accessibile «Nuovo appuntamento».

@@ -3,7 +3,7 @@ from calendar import Calendar
 
 NAME = "WinPhotoCalendar"
 DATA_FOLDER = "Themed Photo Calendar"  # Shared preferences and single-instance lock since v0.1
-VERSION = "0.3.2"
+VERSION = "0.4.0"
 MONTHS = "Gennaio Febbraio Marzo Aprile Maggio Giugno Luglio Agosto Settembre Ottobre Novembre Dicembre".split()
 
 

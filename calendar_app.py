@@ -1,6 +1,7 @@
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from sqlite3 import Error
 
 from PySide6.QtCore import Qt, QPoint, QRect, QSettings, QTimer, QStandardPaths, QLockFile
 from PySide6.QtGui import (QColor, QFont, QIcon, QLinearGradient, QPainter,
@@ -8,6 +9,8 @@ from PySide6.QtGui import (QColor, QFont, QIcon, QLinearGradient, QPainter,
 from PySide6.QtWidgets import QApplication, QWidget, QMenu, QSystemTrayIcon, QPushButton
 
 import desktop
+from agenda import Agenda
+from agenda_dialog import AgendaDialog, date_label
 from photos import PhotoSettings, BubbleSettings, photo_path, migrate, load_image, crop
 from rotation import Rotation
 from model import NAME, DATA_FOLDER, VERSION, MONTHS, clamp, placement, shift, weeks
@@ -83,6 +86,9 @@ class Panel(Surface):
         super().__init__()
         self.bubble = bubble
         self.month = bubble.today.replace(day=1)
+        self.markers = set()
+        self.selected_day = None
+        self.agenda_dialog = None
         self.rotation = Rotation(bubble.settings, self.reload_photo)
         self.reload_photo()
         self.setFixedSize(360, 460)
@@ -95,11 +101,12 @@ class Panel(Surface):
         """)
         self.button("‹", 13, 190, 36, lambda: self.navigate(-1), "Mese precedente")
         self.button("›", 311, 190, 36, lambda: self.navigate(1), "Mese successivo")
-        self.lock = self.button("Blocca", 14, 413, 104, bubble.toggle_lock, "Blocca la posizione")
+        self.lock = self.button("Blocca", 14, 413, 76, bubble.toggle_lock, "Blocca la posizione")
         self.lock.setCheckable(True)
         self.lock.setChecked(bubble.locked)
-        self.button("Oggi", 128, 413, 104, self.reset, "Torna al mese corrente")
-        self.pin = self.button("Fissa", 242, 413, 104, self.watch, "Mantieni aperto il calendario")
+        self.button("Oggi", 99, 413, 76, self.reset, "Torna al mese corrente")
+        self.notes_button = self.button("Note", 184, 413, 76, self.open_agenda, "Apri tutte le note")
+        self.pin = self.button("Fissa", 269, 413, 77, self.watch, "Mantieni aperto il calendario")
         self.pin.setCheckable(True)
         self.outside = QTimer(self, interval=32)
         self.outside.timeout.connect(self.check_outside)
@@ -114,6 +121,12 @@ class Panel(Surface):
                             lambda checked=False, n=i: self.select(n), "")
             b.setCheckable(True)
             self.choices.append(b)
+        self.day_buttons = []
+        for i in range(42):
+            b = self.button("", 0, 0, 48, lambda checked=False, n=i: self.open_day(n), "")
+            b.setStyleSheet("QPushButton {background:transparent; border-radius:5px;}"
+                            "QPushButton:hover, QPushButton:focus {background:#35bcd5ef;}")
+            self.day_buttons.append(b)
         self.show_days()
 
     def show_days(self):
@@ -124,7 +137,56 @@ class Panel(Surface):
         self.year_button.show()
         for b in self.choices:
             b.hide()
+        rows = weeks(self.month)
+        edges = [247 + round(row * 156 / len(rows)) for row in range(len(rows) + 1)]
+        self.day_cells = [
+            (day, QRect(12 + col * 48, edges[row], 48, edges[row + 1] - edges[row]))
+            for row, days in enumerate(rows)
+            for col, day in enumerate(days) if day
+        ]
+        for b, (_, rect) in zip(self.day_buttons, self.day_cells):
+            b.setGeometry(rect)
+            b.show()
+        for b in self.day_buttons[len(self.day_cells):]:
+            b.hide()
+        self.refresh_markers()
+
+    def refresh_markers(self):
+        try:
+            self.markers = self.bubble.agenda.month_days(self.month)
+        except Error:
+            self.markers = set()
+        if self.view == "days":
+            for b, (day, _) in zip(self.day_buttons, self.day_cells):
+                label = date_label(self.month.replace(day=day))
+                if (day, "event") in self.markers:
+                    label += " · Appuntamenti"
+                if (day, "note") in self.markers:
+                    label += " · Note"
+                b.setAccessibleName(label)
+                b.setToolTip(label)
         self.update()
+
+    def open_day(self, index):
+        self.open_agenda(day=self.month.replace(day=self.day_cells[index][0]))
+
+    def open_agenda(self, checked=False, *, day=None):
+        self.outside.stop()
+        self.selected_day = day
+        self.update()
+        dialog = AgendaDialog(self, self.bubble.agenda, self.bubble.today, day,
+                              self.bubble.agenda_changed, self.bubble.above())
+        self.agenda_dialog = dialog
+        try:
+            dialog.exec()
+        finally:
+            self.agenda_dialog = None
+            dialog.deleteLater()
+            self.selected_day = None
+            self.update()
+            if self.isVisible():
+                self.watch()
+                self.bubble.lower_windows()
 
     def show_months(self):
         self.view = "months"
@@ -139,6 +201,8 @@ class Panel(Surface):
     def draw_choices(self):
         self.month_button.hide()
         self.year_button.hide()
+        for b in self.day_buttons:
+            b.hide()
         for i, b in enumerate(self.choices):
             months = self.view == "months"
             b.setText(MONTHS[i] if months else str(self.page + i))
@@ -241,22 +305,25 @@ class Panel(Surface):
             return
         for col, name in enumerate("LUN MAR MER GIO VEN SAB DOM".split()):
             text(p, QRect(12 + col * 48, 227, 48, 20), name, 10, "#adc5d8", True)
-        rows = weeks(self.month)
-        step = 156 / len(rows)
-        for row, days in enumerate(rows):
-            for col, day in enumerate(days):
-                if not day:
-                    continue
-                rect = QRect(12 + col * 48, round(247 + row * step), 48, int(step))
-                today = self.month.replace(day=day) == self.bubble.today
-                color = "#ffbcb0" if col == 6 else "#f5faff"
-                if today:
-                    center = rect.center()
+        for day, rect in self.day_cells:
+            current = self.month.replace(day=day)
+            today = current == self.bubble.today
+            color = "#ffbcb0" if current.weekday() == 6 else "#f5faff"
+            if current == self.selected_day:
+                p.setPen(QPen(QColor("#daefff"), 1))
+                p.setBrush(Qt.NoBrush)
+                p.drawRoundedRect(rect.adjusted(1, 1, -2, -2), 5, 5)
+            if today:
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor("#9be2db"))
+                p.drawEllipse(rect.center(), 13, 13)
+                color = "#10293c"
+            text(p, rect, str(day), 14, color, today)
+            for kind, marker, offset in (("event", "#9be2db", 4), ("note", "#f7ca83", 10)):
+                if (day, kind) in self.markers:
                     p.setPen(Qt.NoPen)
-                    p.setBrush(QColor("#9be2db"))
-                    p.drawEllipse(center, 13, 13)
-                    color = "#10293c"
-                text(p, rect, str(day), 14, color, today)
+                    p.setBrush(QColor(marker))
+                    p.drawEllipse(rect.x() + offset, rect.center().y() - 2, 4, 4)
         p.end()
 
 
@@ -264,12 +331,14 @@ class Bubble(Surface):
     def __init__(self, settings):
         super().__init__()
         self.settings = settings
+        self.agenda = Agenda(Path(settings.fileName()).with_name("agenda.sqlite3"))
         try:
             migrate(settings)
         except OSError as exc:
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(None, NAME, f"Importazione delle vecchie foto incompleta: {exc}")
         self.today = date.today()
+        self.today_events = 0
         self.locked = settings.value("locked", False, bool)
         self.dragging = False
         self.origin = None
@@ -287,11 +356,12 @@ class Bubble(Surface):
         self.menu.addSeparator()
         self.menu.addAction(f"{NAME}  {VERSION}").setEnabled(False)
         self.menu.addAction("RS ecosystem").setEnabled(False)
-        self.menu.addAction("Esci", QApplication.quit)
+        self.menu.addAction("Esci", self.quit)
         self.tray = QSystemTrayIcon(self)
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.tray_click)
         self.refresh_icon()
+        self.refresh_badge()
         self.tray.show()
         self.clock = QTimer(self)
         self.clock.setTimerType(Qt.PreciseTimer)
@@ -311,8 +381,16 @@ class Bubble(Surface):
         dialog.exec()
 
     def open_bubble(self):
-        dialog = BubbleSettings(self.settings, self.lower_windows)
+        dialog = BubbleSettings(self.settings, self.apply_bubble_settings)
         dialog.exec()
+
+    def apply_bubble_settings(self):
+        self.lower_windows()
+        self.update()
+
+    def quit(self):
+        if self.panel.agenda_dialog is None:
+            QApplication.quit()
 
     def above(self):
         return self.locked and self.settings.value("above", False, bool)
@@ -387,6 +465,8 @@ class Bubble(Surface):
             self.toggle()
 
     def toggle(self):
+        if self.panel.agenda_dialog is not None:
+            return
         if self.panel.isVisible() and not self.panel.isMinimized():
             self.panel.hide()
         else:
@@ -413,7 +493,18 @@ class Bubble(Surface):
                 self.panel.reload_photo()
             self.panel.update()
             self.refresh_icon()
-            self.update()
+            self.refresh_badge()
+
+    def agenda_changed(self):
+        self.panel.refresh_markers()
+        self.refresh_badge()
+
+    def refresh_badge(self):
+        try:
+            self.today_events = self.agenda.event_count(self.today)
+        except Error:
+            self.today_events = 0
+        self.update()
 
     def refresh_icon(self):
         pix = QPixmap(64, 64)
@@ -439,6 +530,17 @@ class Bubble(Surface):
         if self.locked:
             p.setPen(QColor("#9be2db"))
             p.drawLine(31, 62, 39, 62)
+        indicator = self.settings.value("agendaBadge", 1, int)
+        if self.today_events and indicator:
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#ffb982"))
+            if indicator == 2:
+                badge = QRect(50, 27, 18, 14)
+                p.drawRoundedRect(badge, 7, 7)
+                count = str(self.today_events) if self.today_events <= 99 else "99+"
+                text(p, badge, count, 9, "#10293c", True)
+            else:
+                p.drawEllipse(55, 30, 8, 8)
         p.end()
 
     def mousePressEvent(self, event):

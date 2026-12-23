@@ -1,6 +1,6 @@
 # Scelta tecnica e prova di fattibilità
 
-WinPhotoCalendar 0.3.2: Windows x64, Python 3.12.2, PySide6 Essentials 6.8.3. Da PowerShell nella radice, con desktop interattivo:
+WinPhotoCalendar 0.4.0: Windows x64, Python 3.12.2, PySide6 Essentials 6.8.3. Da PowerShell nella radice, con desktop interattivo:
 
 ```powershell
 python -m venv .venv
@@ -11,7 +11,7 @@ python -m venv .venv
 
 Chiudere con **Esci** dal menu della bolla. Per rigenerare la portable locale autorizzata, chiudere l'eseguibile precedente ed eseguire `.\.venv\Scripts\python build_portable.py`. Risultato: `dist/WinPhotoCalendar.exe`.
 
-`model.py` contiene versione, calendario e posizionamento; `calendar_app.py` gestisce interfaccia e preferenze, `photos.py` gestisce selezione, anteprima e salvataggio atomico dei ritagli. `desktop.py` usa l'ordine delle finestre senza modificare Explorer. L'ordine viene regolato all'apertura: verificare i casi in cui la shell lo modifica successivamente.
+`model.py` contiene versione, calendario e posizionamento; `calendar_app.py` gestisce interfaccia e preferenze, `photos.py` gestisce selezione, anteprima e salvataggio atomico dei ritagli. `agenda.py` gestisce l'archivio SQLite e `agenda_dialog.py` le finestre di consultazione e modifica. `desktop.py` usa l'ordine delle finestre senza modificare Explorer. L'ordine viene regolato all'apertura: verificare i casi in cui la shell lo modifica successivamente.
 
 | Candidato | Accesso alle finestre | Verifica prioritaria |
 |---|---|---|

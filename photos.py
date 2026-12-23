@@ -310,6 +310,12 @@ class BubbleSettings(QDialog):
         self.mode.setCurrentIndex(int(settings.value("above", False, bool)))
         layout.addWidget(self.mode)
         layout.addWidget(label("Il calendario aperto segue la bolla, anche se fissato."))
+        layout.addWidget(label("Appuntamenti di oggi sulla bolla", "title"))
+        self.badge = QComboBox()
+        self.badge.addItems(["Nessun indicatore", "Punto colorato", "Conteggio"])
+        indicator = settings.value("agendaBadge", 1, int)
+        self.badge.setCurrentIndex(indicator if 0 <= indicator < self.badge.count() else 1)
+        layout.addWidget(self.badge)
         self.sliders = []
         for key, title, default in [("desktopOpacity", "Opacità sul desktop", 100),
                                     ("aboveOpacity", "Opacità in primo piano", 50)]:
@@ -332,6 +338,7 @@ class BubbleSettings(QDialog):
         def save():
             settings.setValue("above", bool(self.mode.currentIndex()))
             settings.setValue("hover", self.hover.isChecked())
+            settings.setValue("agendaBadge", self.badge.currentIndex())
             for key, slider in self.sliders:
                 settings.setValue(key, slider.value())
             settings.sync()

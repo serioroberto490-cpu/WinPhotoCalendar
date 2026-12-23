@@ -1,6 +1,6 @@
 # Distribuzione Windows
 
-WinPhotoCalendar v0.3.2 locale, non firmata e non pubblicata. [Guida](GUIDA.md) · [Note](releases/v0.3.2.md). Prima di distribuire pubblicamente, verificare licenze e attribuzioni delle dipendenze.
+Sorgenti, portable di prova e ultimo setup locale [v0.4.0](releases/v0.4.0.md), senza firma digitale. Nessuna release pubblicata. [Guida](GUIDA.md). Prima di distribuire pubblicamente, verificare licenze e attribuzioni delle dipendenze.
 
 ## Preparazione locale
 
@@ -13,7 +13,7 @@ Prerequisiti: [ambiente Python](SVILUPPO.md) e Inno Setup 6 con lingua italiana.
 .\.venv\Scripts\python prepare_release.py
 ```
 
-Il compilatore ricava la versione dalla portable e scrive in `build/setup/`. L'ultimo comando opera solo sul setup esistente. Per la v0.3.2 allegare dalla cartella locale `dist/releases/v0.3.2/` il setup, il suo `.exe.sha256` e `release.json`. La portable in `dist/` è per le prove. Non caricare la cartella di lavoro.
+Il compilatore ricava la versione dalla portable e scrive in `build/setup/`. L'ultimo comando opera solo sul setup esistente. L'archivio locale `dist/releases/v0.4.0/` contiene setup, `.exe.sha256`, `release.json` e il report delle verifiche. La portable in `dist/` è per le prove. Non caricare la cartella di lavoro.
 
 ## Regole
 

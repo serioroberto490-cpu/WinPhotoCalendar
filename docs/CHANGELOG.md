@@ -1,5 +1,9 @@
 # Cronologia
 
+## 0.4.0 — agenda locale
+
+Aggiunta l'agenda giornaliera con appuntamenti e note, archivio locale e indicatori configurabili sulla bolla. Le note possono avere una data o essere consultate separatamente. [Note](releases/v0.4.0.md).
+
 ## 0.3.2 — WinPhotoCalendar
 
 Nuovo nome per interfaccia, portable e setup. Conservati profilo e identificativo di installazione. [Note](releases/v0.3.2.md).

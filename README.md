@@ -4,13 +4,13 @@
 
 Calendario fotografico per chi vuole tenere sul desktop di Windows 10 o 11 foto, appuntamenti e promemoria privati. Il progetto prevede il funzionamento offline, senza account.
 
-**Windows x64 · v0.3.2** · Nessuna release pubblicata.
+**Windows x64 · v0.4.0** · Portable di prova e setup locale aggiornati · Nessuna release pubblicata.
 
-[Installazione e aggiornamento](docs/GUIDA.md) · [Note v0.3.2](docs/releases/v0.3.2.md) · [Cronologia](docs/CHANGELOG.md)
+[Installazione e aggiornamento](docs/GUIDA.md) · [Note v0.4.0](docs/releases/v0.4.0.md) · [Cronologia](docs/CHANGELOG.md)
 
 ## Primo avvio
 
-Esegui `WinPhotoCalendar-Setup-0.3.2.exe` e avvia l'app dal menu Start, oppure apri la portable `WinPhotoCalendar.exe`. Al primo avvio la bolla appare in alto a destra sul desktop. Se hai solo i sorgenti, segui la [guida di sviluppo](docs/SVILUPPO.md).
+Apri la portable `dist/WinPhotoCalendar.exe` oppure installa `WinPhotoCalendar-Setup-0.4.0.exe` dall'archivio locale `dist/releases/v0.4.0/`. Se hai solo i sorgenti, segui la [guida di sviluppo](docs/SVILUPPO.md). Al primo avvio la bolla appare in alto a destra sul desktop.
 
 - Clic sulla bolla per aprire il calendario. Premi il **mese** o l'**anno** per aprire la relativa griglia. Le frecce cambiano pagina e **Oggi** torna alla data corrente.
 - **Blocca** salva il blocco della posizione. **Fissa** mantiene aperto il calendario. Quando è libero, fai clic fuori o premi ESC per chiuderlo.
@@ -35,13 +35,19 @@ Formati: JPEG, PNG, BMP e WebP. La rotazione mensile usa un ordine per anno senz
 
 ![Concept della bolla con giorno e mese sul desktop](Themed_Photo_Calendar_Handoff_v0.2/Grafiche/01_desktop_compatto.svg)
 
-## Funzioni future
+## Note e appuntamenti
 
-Sono previsti temi, agenda e promemoria. La bolla segnalerà gli appuntamenti con un punto, sostituibile con un numero o disattivabile.
+- Clic su un giorno per aprire l'agenda: **Nuova nota…** parte dalla data selezionata; **Nuovo appuntamento…** permette di scegliere intera giornata oppure ora e durata. Seleziona una voce per aprirla, modificarla o eliminarla.
+- **Note** apre tutte le note. Usa **Senza data** per filtrare solo quelle libere. Puoi assegnare, cambiare o togliere la data nell'editor con **Associa a una data**.
+- Nella griglia un punto verde acqua segnala gli appuntamenti e uno ambra segnala le note. In **Impostazioni · Bolla…** puoi scegliere punto, conteggio o nessun indicatore per gli appuntamenti di oggi.
+
+Ricorrenze, promemoria, temi e backup guidato restano previsti.
 
 ## Dati e privacy
 
 Il prototipo funziona offline. In `%LOCALAPPDATA%\Themed Photo Calendar` salva le preferenze in `preferences.ini` e i ritagli personalizzati in `Foto\Mensili\MM.png`. Al primo aggiornamento copia per ogni mese il ritaglio dell'anno corrente o, se assente, dell'anno più recente disponibile. Gli archivi precedenti rimangono intatti. Conserva gli originali per poter rifare il ritaglio.
+
+L'archivio locale di note e appuntamenti è `agenda.sqlite3` nella stessa cartella.
 
 ## Sviluppo
 
